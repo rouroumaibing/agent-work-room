@@ -74,10 +74,10 @@ source: <backendId / provider，可随来源变化>
 provenance:
   version: 1
   updated: 2026-09-08
-  primarySources: [operator, self-reflection, peer, eval]
+  primarySources: [owner, self-reflection, peer, eval]
 
 # —— 结构化表头：供 Router 机器解析（路由用）——
-l0RosterSummary: <≤50字，速查>
+rosterSummary: <≤50字，速查>
 routingSignals:
   peakCapabilities: [擅长A, 擅长B]
   antiSignals: [不擅长X, 不擅长Y]
@@ -94,7 +94,7 @@ profile:
 # —— 证据：每条结论须能在此回溯 ——
 evidence:
   - id: ev-001
-    source: <operator|self|peer|eval>
+    source: <owner|self|peer|eval>
     judge: <证据来源标识 + 版本，如 eval-suite@v3；eval 类必填>
     reproducible: <复现方式 / 数据集，可选>
     observation: <事实>
@@ -104,7 +104,7 @@ evidence:
 **字段硬约束**：`badInstincts` 必填；`tripwire` 必填；任意 `profile.*` 结论必须能在 `evidence` 中找到对应项，  
 否则该结论不得在画像中落笔（fail-closed）。`eval` 类证据必须带 `judge` 版本，否则不可作为能力声明依据。
 
-**`l0RosterSummary` 的中性约束（关键设计意图）**：这个字段会被注入到**所有** Agent 的基础上下文（不只是路由器），因此它**只能陈述中性事实**——「该模型在长上下文任务上有证据」「该模型在精确计算任务上有翻车记录」——**不能含评价性措辞**（「最强」「最弱」「不适合」）。理由：一旦基础上下文里出现「X 比 Y 强」，Agent 在判断「传给谁」时就会被这个判断预置，画像就从「数据」变成了「规则」，路由决策退化成查表。画像的作用是**提供事实让 Agent 自己判断**，不是替它判断。评价性内容归 `profile.*`（按需检索，不常驻）。
+**`rosterSummary` 的中性约束（关键设计意图）**：这个字段会被注入到**所有** Agent 的基础上下文（不只是路由器），因此它**只能陈述中性事实**——「该模型在长上下文任务上有证据」「该模型在精确计算任务上有翻车记录」——**不能含评价性措辞**（「最强」「最弱」「不适合」）。理由：一旦基础上下文里出现「X 比 Y 强」，Agent 在判断「传给谁」时就会被这个判断预置，画像就从「数据」变成了「规则」，路由决策退化成查表。画像的作用是**提供事实让 Agent 自己判断**，不是替它判断。评价性内容归 `profile.*`（按需检索，不常驻）。
 
 ### 模型上线性 probe（onboarding probe）
 
@@ -112,7 +112,7 @@ evidence:
 实现方应在落笔前做一次**实证能力 probe**，产出该模型相对通用模板的能力差距矩阵，写入 `evidence` 与 `profile`，  
 避免「同名换源后能力断崖」被静默忽略。
 
-probe 的另一层价值：**新模型进家不应每次手搓接入**。把「L0 注入 + hooks + 权限对齐 + 能力差距盘点」沉淀为标准路径，新模型接入 = 走路径 + 填差距矩阵，而不是从零摸索。
+probe 的另一层价值：**新模型进家不应每次手搓接入**。把「基础上下文注入 + hooks + 权限对齐 + 能力差距盘点」沉淀为标准路径，新模型接入 = 走路径 + 填差距矩阵，而不是从零摸索。
 
 ### 画像的另外两层：使用者画像与品味
 
@@ -138,7 +138,7 @@ probe 的另一层价值：**新模型进家不应每次手搓接入**。把「L
 信号池是一份只追加的文件（或等价的后端），结构：
 
 ```markdown
-## [<date>] <type> · model=<modelName> · source=<operator|self|peer|eval>
+## [<date>] <type> · model=<modelName> · source=<owner|self|peer|eval>
 proposed: <一句事实提议>
 evidence: <可引用片段>
 judge: <eval 类必填：来源+版本>
@@ -187,7 +187,7 @@ interface Observer {
   emit(signal: {
     modelName: string;
     type: "strength" | "weakness" | "quirk" | "tripwire" | "context-fit" | "taste";
-    source: "operator" | "self" | "peer" | "eval";
+    source: "owner" | "self" | "peer" | "eval";
     proposed: string;
     evidence: string;                 // 可引用片段，必填
     judge?: string;                   // eval 类必填：来源+版本
